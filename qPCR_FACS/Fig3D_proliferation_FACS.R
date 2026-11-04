@@ -1,7 +1,17 @@
+# ==============================================================================
+# Figure 3D (flow cytometry)
+# Proliferation (%) of malignant T cells from 8 CTCL patients after PBS,
+# non-target SAg or direct (target) SAg stimulation; paired Wilcoxon test
+# Target vs Non-target. Input values are given below (no data files needed).
+# ==============================================================================
+
 library(ggplot2)
 library(dplyr)
 library(tidyr)
 library(ggsignif)
+
+outdir <- "results/qPCR_FACS"
+dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 
 df_raw <- data.frame(
   patient = c("CTCL21","CTCL16","CTCL39","CTCL2","CTCL33",
@@ -139,7 +149,7 @@ p <- ggplot(df_plot, aes(x = condition, y = proliferation)) +
     plot.margin          = margin(12, 16, 8, 8)
   )
 
-ggsave("/mnt/data/zz/projects/Fig2_8patientproliferation/proliferation_8patient.pdf",
+ggsave(file.path(outdir, "proliferation_8patient.pdf"),
        p, width = 5.5, height = 4.5, useDingbats = FALSE)
-ggsave("/mnt/data/zz/projects/Fig2_8patientproliferation/proliferation_8patient.png",
+ggsave(file.path(outdir, "proliferation_8patient.png"),
        p, width = 5.5, height = 4.5, dpi = 300, bg = "white")

@@ -1,9 +1,8 @@
 #!/usr/bin/env Rscript
 # ==============================================================================
 # Pseudobulk DESeq2 — CB_RNA.rds
-# FIXED: rownames (gene symbols) now correctly preserved in pseudobulk matrix
 # All models, all comparisons
-# Output: /mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk/
+# Output: results/CB_pseudobulk/
 # ==============================================================================
 
 suppressMessages({
@@ -14,16 +13,17 @@ suppressMessages({
   library(dplyr)
 })
 
-OUTDIR <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk"
+source("scripts/00_config.R")
+OUTDIR <- PB_DIR
 for (d in c("Direct_vs_PBS", "Indirect_vs_PBS", "Direct_vs_Indirect",
             "Early_combined", "Time_covariate"))
   dir.create(file.path(OUTDIR, d), recursive = TRUE, showWarnings = FALSE)
 
 patient_config <- list(
-  ZZ_P15 = list(direct = "SEA",    data_dir = "/mnt/data/zz/multisce/ZZ_P15"),
-  ZZ_P37 = list(direct = "SEA",    data_dir = "/mnt/data/zz/multisce/ZZ_P37"),
-  ZZ_P21 = list(direct = "TSST-1", data_dir = "/mnt/data/zz/multisce/ZZ_P21"),
-  ZZ_P39 = list(direct = "TSST-1", data_dir = "/mnt/data/zz/multisce/ZZ_P39")
+  ZZ_P15 = list(direct = "SEA",    data_dir = file.path(SCE_DIR, "ZZ_P15")),
+  ZZ_P37 = list(direct = "SEA",    data_dir = file.path(SCE_DIR, "ZZ_P37")),
+  ZZ_P21 = list(direct = "TSST-1", data_dir = file.path(SCE_DIR, "ZZ_P21")),
+  ZZ_P39 = list(direct = "TSST-1", data_dir = file.path(SCE_DIR, "ZZ_P39"))
 )
 
 timepoints <- c("2h", "4h", "24h", "72h", "144h")
@@ -93,9 +93,9 @@ for (pid in names(patient_config)) {
   rm(sce, raw); gc()
 }
 
-# FIXED: build matrix then assign gene names as rownames
+# Build matrix, then assign gene names as rownames
 mat <- as.data.frame(pb_list, check.names = FALSE)
-rownames(mat) <- gene_names   # ← THE FIX
+rownames(mat) <- gene_names
 
 cat("Matrix:", nrow(mat), "genes x", ncol(mat), "samples\n")
 cat("First 5 rownames:", paste(head(rownames(mat), 5), collapse = ", "), "\n")  # sanity check

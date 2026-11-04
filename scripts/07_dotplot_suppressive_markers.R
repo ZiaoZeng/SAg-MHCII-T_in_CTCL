@@ -17,9 +17,10 @@ suppressMessages({
 
 # ---- PARAMETERS -----------------------------------------------------------
 timepoints <- c("2h", "4h", "24h", "72h", "144h")
-BASE    <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk"
-DET_RDS <- file.path(BASE, "perpatient_decrate", "allgenes_detrate_perpatient.rds")
-OUT_DIR <- file.path(BASE, "suppressive_markers")
+source("scripts/00_config.R")
+BASE    <- PB_DIR
+DET_RDS <- file.path(DET_DIR, "allgenes_detrate_perpatient.rds")
+OUT_DIR <- file.path(FIG_DIR, "suppressive_markers")
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 
 suppressive_markers <- c("PDCD1", "CTLA4", "HAVCR2", "LAG3", "TIGIT",

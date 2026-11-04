@@ -17,9 +17,8 @@ suppressMessages({
 # ==============================================================================
 # PATHS / PARAMS
 # ==============================================================================
-PROJ   <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2"
-PB_DIR <- file.path(PROJ, "CB_pseudobulk")
-FIGDIR <- file.path(PB_DIR, "DESEQ2_heatmap")
+source("scripts/00_config.R")
+FIGDIR <- file.path(FIG_DIR, "heatmap")
 dir.create(FIGDIR, recursive=TRUE, showWarnings=FALSE)
 
 timepoints <- c("2h","4h","24h","72h","144h")
@@ -34,7 +33,6 @@ TOP_N_PER_TP    <- 10
 # Reproducibility filter (synced with bubble plot)
 REPRO_DET   <- 0.05
 REPRO_N_PAT <- 3
-DET_DIR <- file.path(PB_DIR, "perpatient_decrate")
 
 # cognate SAg per patient
 cognate <- c(P15="SEA", P37="SEA", P21="TSST1", P39="TSST1")
@@ -143,7 +141,7 @@ print(table(smeta_hm$Broad_Type, smeta_hm$treatment))
 # ==============================================================================
 # BUILD VST MATRIX
 # ==============================================================================
-# size factor 用全矩阵算 (避免稀疏问题)
+# Size factors computed on the full matrix (avoids sparsity issues)
 cm_full <- as.matrix(all_pb[, rownames(smeta_hm), drop=FALSE])
 storage.mode(cm_full) <- "integer"
 
@@ -154,7 +152,7 @@ dds_full <- DESeqDataSetFromMatrix(
 )
 dds_full <- estimateSizeFactors(dds_full)
 
-# VST 在全矩阵上，然后 subset 出 heatmap gene
+# VST on the full matrix, then subset to heatmap genes
 vst_full <- assay(varianceStabilizingTransformation(dds_full, blind=TRUE))
 vst_mat  <- vst_full[heatmap_genes[heatmap_genes %in% rownames(vst_full)], ]
 

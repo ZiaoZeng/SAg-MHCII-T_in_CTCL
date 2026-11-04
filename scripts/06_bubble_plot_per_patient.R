@@ -7,15 +7,12 @@
 suppressMessages({
   library(dplyr); library(tidyr); library(ggplot2)
   library(DESeq2); library(scales)
-  if (!requireNamespace("ggh4x", quietly=TRUE)) install.packages("ggh4x")
   library(ggh4x)
   library(grid); library(gtable)
 })
 
-PROJ    <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2"
-PB_DIR  <- file.path(PROJ, "CB_pseudobulk")
-DET_DIR <- file.path(PB_DIR, "perpatient_decrate")
-FIGDIR  <- file.path(PB_DIR, "scatter_bubble")
+source("scripts/00_config.R")
+FIGDIR  <- file.path(FIG_DIR, "bubble")
 dir.create(FIGDIR, recursive=TRUE, showWarnings=FALSE)
 
 timepoints <- c("2h","4h","24h","72h","144h")
@@ -24,7 +21,7 @@ direct_sag <- c(P15="SEA", P37="SEA", P21="TSST1", P39="TSST1")
 ctcl_lab   <- c(P15="CTCL15", P37="CTCL37", P21="CTCL21", P39="CTCL39")
 cognate <- c(P15="SEA", P37="SEA", P21="TSST1", P39="TSST1")
 
-LFC_THRESH      <- 1     # ← 从 2 改到 0.5
+LFC_THRESH      <- 1
 FDR_THRESH      <- 0.01
 BASEMEAN_THRESH <- 20
 TOP_N_PER_TP    <- 10
@@ -148,7 +145,7 @@ z_df <- as.data.frame(z) %>%
   pivot_longer(-Gene, names_to="sample_id", values_to="zscore") %>%
   left_join(smeta %>%
               tibble::rownames_to_column("sample_id") %>%
-              select(sample_id, patient, treatment, timepoint, block),
+              dplyr::select(sample_id, patient, treatment, timepoint, block),
             by="sample_id")
 
 rm(cm_full, dds_full, vst_full); gc()

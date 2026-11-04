@@ -15,9 +15,8 @@ suppressMessages({
 })
 
 # ------------------------------------------------------------------ paths ----
-PROJ   <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2"
-PB_DIR <- file.path(PROJ, "CB_pseudobulk")
-FIGDIR <- file.path(PB_DIR, "volcanoplot_deseq2_malignantpseudobulk")
+source("scripts/00_config.R")
+FIGDIR <- file.path(FIG_DIR, "volcano")
 dir.create(FIGDIR, recursive = TRUE, showWarnings = FALSE)
 
 timepoints <- c("2h", "4h", "24h", "72h", "144h")

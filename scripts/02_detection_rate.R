@@ -1,19 +1,27 @@
+# ==============================================================================
+# Per-gene detection rate (fraction of cells with count > 0)
+# per patient x treatment x timepoint, malignant cells only
+# Output: results/CB_pseudobulk/perpatient_detrate/
+# ==============================================================================
+
 suppressMessages({
   library(SingleCellExperiment)
   library(Matrix)
   library(dplyr)
 })
 
-PB_DIR     <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk"
+source("scripts/00_config.R")
 patients   <- c("ZZ_P15","ZZ_P37","ZZ_P21","ZZ_P39")
-direct_sag <- c(ZZ_P15="SEA", ZZ_P37="SEA", ZZ_P21="TSST-1", ZZ_P39="TSST-1")
 timepoints <- c("2h","4h","24h","72h","144h")
+# Labels match the pseudobulk metadata from script 01 (Patient "P15", Treatment "TSST1"),
+# which scripts 05-07 use to pick the cognate (Direct) superantigen per patient
+treatments <- c("PBS","SEA","SEB","TSST1")
 
 all_rows <- list()
 
 for (pat in patients) {
   cat("\n========", pat, "========\n")
-  base    <- paste0("/mnt/data/zz/data/multisce/", pat)
+  base    <- file.path(SCE_DIR, pat)
   sce     <- readRDS(file.path(base, "sce/CB_RNA.rds"))
   coldata <- readRDS(file.path(base, "coldata.rds"))
   colData(sce) <- coldata
@@ -25,22 +33,16 @@ for (pat in patients) {
   cat("Malignant cells:", ncol(sce), "\n")
 
   sce$Treatment <- as.character(sce$Treatment)
-  sce$Treatment[sce$Treatment == "TSST"] <- "TSST-1"
-
-  direct <- direct_sag[pat]
-  sce$TreatGroup <- NA_character_
-  sce$TreatGroup[sce$Treatment == "PBS"]    <- "PBS"
-  sce$TreatGroup[sce$Treatment == direct]   <- "Direct"
-  sce$TreatGroup[sce$Treatment == "SEB"]    <- "Indirect"
-  sce <- sce[, !is.na(sce$TreatGroup)]
+  sce$Treatment[sce$Treatment %in% c("TSST","TSST-1")] <- "TSST1"
+  sce <- sce[, sce$Treatment %in% treatments]
   sce$Time <- as.character(sce$Time)
   sce <- sce[, sce$Time %in% timepoints]
 
   cnt <- counts(sce)  # sparse matrix, all genes
 
-  for (tg in c("PBS","Direct","Indirect")) {
+  for (tg in treatments) {
     for (tp in timepoints) {
-      idx <- which(sce$TreatGroup == tg & sce$Time == tp)
+      idx <- which(sce$Treatment == tg & sce$Time == tp)
       if (length(idx) < 1) next
 
       sub <- cnt[, idx, drop=FALSE]
@@ -54,7 +56,7 @@ for (pat in patients) {
           "genes=", length(det_vec), "\n")
 
       all_rows[[length(all_rows)+1]] <- data.frame(
-        Patient   = pat,
+        Patient   = sub("ZZ_", "", pat),
         Treatment = tg,
         Timepoint = tp,
         N_cells   = n_cells,
@@ -77,7 +79,7 @@ cat("Treatments:", paste(unique(det_full$Treatment), collapse=", "), "\n")
 
 # Save per-patient version
 saveRDS(det_full,
-        file.path(PB_DIR, "allgenes_detrate_perpatient.rds"))
+        file.path(DET_DIR, "allgenes_detrate_perpatient.rds"))
 cat("Saved: allgenes_detrate_perpatient.rds\n")
 
 # Also save mean across patients
@@ -94,7 +96,7 @@ det_mean <- det_full %>%
 cat("Mean table rows:", nrow(det_mean), "\n")
 
 saveRDS(det_mean,
-        file.path(PB_DIR, "allgenes_detrate_mean.rds"))
+        file.path(DET_DIR, "allgenes_detrate_mean.rds"))
 cat("Saved: allgenes_detrate_mean.rds\n")
 
 cat("\n===== ALL DONE =====\n")

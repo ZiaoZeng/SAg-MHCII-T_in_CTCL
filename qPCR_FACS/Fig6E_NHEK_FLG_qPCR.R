@@ -1,8 +1,16 @@
+# ==============================================================================
+# Figure 6E (qPCR)
+# NHEK keratinocytes: relative expression of FLG, FLG2, LOR and KRT14 after
+# SEB or TSST-1 (3 replicates, normalised to control = 1). One-sample t-test
+# on log2 fold change vs 0, Holm-adjusted within gene.
+# Input values are given below (no data files needed).
+# ==============================================================================
+
 library(ggplot2)
 library(dplyr)
 library(tidyr)
 
-outdir <- "/mnt/data/zz/projects/NHEK FLG visualization"
+outdir <- "results/qPCR_FACS"
 dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 
 # ---- data ----

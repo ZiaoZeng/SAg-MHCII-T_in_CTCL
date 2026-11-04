@@ -15,9 +15,8 @@ suppressMessages({
 # ==============================================================================
 # PATHS / PARAMS
 # ==============================================================================
-PROJ   <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2"
-PB_DIR <- file.path(PROJ, "CB_pseudobulk")
-OUTDIR <- file.path(PB_DIR, "overlapstackedbarchart_allpatient")
+source("scripts/00_config.R")
+OUTDIR <- file.path(FIG_DIR, "DEG_overlap")
 dir.create(OUTDIR, recursive=TRUE, showWarnings=FALSE)
 
 timepoints <- c("2h","4h","24h","72h","144h")

@@ -1,9 +1,16 @@
+# ==============================================================================
+# Detection rate of a single gene (default MKI67) per patient,
+# Direct vs Indirect stimulation, across timepoints
+# ==============================================================================
+
 suppressMessages({
   library(SingleCellExperiment)
   library(ggplot2)
   library(dplyr)
   library(ggnewscale)
 })
+
+source("scripts/00_config.R")
 
 DODGE_W <- 0.7
 
@@ -13,7 +20,7 @@ DODGE_W <- 0.7
 patients    <- c("ZZ_P15","ZZ_P37","ZZ_P21","ZZ_P39")
 direct_sag  <- c(ZZ_P15="SEA", ZZ_P37="SEA", ZZ_P21="TSST-1", ZZ_P39="TSST-1")
 timepoints  <- c("2h","4h","24h","72h","144h")
-outdir      <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk/MKI67detrate"
+outdir      <- file.path(FIG_DIR, "MKI67_detrate")
 GENE        <- "MKI67"   # ← CHANGE to any gene
 
 pat_colors <- c(
@@ -36,7 +43,7 @@ cat("Loading data...\n")
 det_rows <- list()
 
 for (pat in patients) {
-  base    <- paste0("/mnt/data/zz/data/multisce/", pat)
+  base    <- file.path(SCE_DIR, pat)
   sce     <- readRDS(file.path(base, "sce/CB_RNA.rds"))
   coldata <- readRDS(file.path(base, "coldata.rds"))
   colData(sce) <- coldata
@@ -81,6 +88,8 @@ for (pat in patients) {
   rm(sce); gc()
   cat(" ", pat, "done\n")
 }
+
+dir.create(outdir, recursive=TRUE, showWarnings=FALSE)
 
 det_df <- do.call(rbind, det_rows) %>%
   mutate(
@@ -128,16 +137,16 @@ p <- ggplot() +
   geom_point(data=plot_df,
              aes(x=Timepoint, y=DetRate,
                  fill=Patient,
-                 color=Patient,   # 新增：将边框颜色与填充颜色统一映射
+                 color=Patient,   # outline colour = fill colour
                  shape=Treatment,
                  group=interaction(Patient, Treatment)),
              position=position_jitterdodge(jitter.width=0.15,
                                            dodge.width=DODGE_W,
                                            seed=42),
-             size=2, stroke=0.1, alpha=0.9) + # 去掉 color="black"，保留微小 stroke 防锯齿
+             size=2, stroke=0.1, alpha=0.9) + # small stroke to avoid jagged edges
   
   scale_fill_manual( values=pat_colors, labels=pat_labels, name="Patient") +
-  scale_color_manual(values=pat_colors, guide="none") + # 新增：为边框应用相同的配色，并隐藏图例
+  scale_color_manual(values=pat_colors, guide="none") + # same colours for outline, legend hidden
   scale_shape_manual(values=c(Direct=21, Indirect=24), name="Treatment") +
   
   
