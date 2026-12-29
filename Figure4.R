@@ -12,6 +12,7 @@ SCRIPT_DIR <- local({
   a <- grep("^--file=", commandArgs(FALSE), value = TRUE)
   if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else getwd()
 })
+source(file.path(SCRIPT_DIR, "config.R"))
 source(file.path(SCRIPT_DIR, "paper_ids.R"))
 
 
@@ -27,8 +28,8 @@ local({
     library(dplyr)
   })
 
-  outdir <- "/mnt/data/zz/projects/UMAP_5timepoint"
-  base   <- "/home/tbb/git/CTCL_SE_direct/data/multisce_donor"
+  outdir <- file.path(OUT_DIR, "UMAP_5timepoint")
+  base   <- DONOR_DIR
   patients <- c("ZZ_P15", "ZZ_P21", "ZZ_P37", "ZZ_P39")
 
   # ---- COLORS (from defaults.R) ----
@@ -134,8 +135,8 @@ local({
     library(BiocSingular)
   })
 
-  outdir <- "/mnt/data/zz/projects/UMAP_5timepoint"
-  base   <- "/home/tbb/git/CTCL_SE_direct/data/multisce_donor"
+  outdir <- file.path(OUT_DIR, "UMAP_5timepoint")
+  base   <- DONOR_DIR
   patients <- c("ZZ_P15", "ZZ_P21", "ZZ_P37", "ZZ_P39")
 
   # cognate superantigen per patient
@@ -330,7 +331,7 @@ local({
   patients    <- c("ZZ_P15","ZZ_P37","ZZ_P21","ZZ_P39")
   direct_sag  <- c(ZZ_P15="SEA", ZZ_P37="SEA", ZZ_P21="TSST-1", ZZ_P39="TSST-1")
   timepoints  <- c("2h","4h","24h","72h","144h")
-  outdir      <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk/MKI67detrate"
+  outdir      <- file.path(PB_DIR, "MKI67detrate")
   GENE        <- "MKI67"   # ← CHANGE to any gene
 
   pat_colors <- c(
@@ -355,7 +356,7 @@ local({
   det_rows <- list()
 
   for (pat in patients) {
-    base    <- paste0("/mnt/data/zz/data/multisce/", pat)
+    base    <- file.path(DATA_DIR, pat)
     sce     <- readRDS(file.path(base, "sce/CB_RNA.rds"))
     coldata <- readRDS(file.path(base, "coldata.rds"))
     colData(sce) <- coldata
@@ -517,8 +518,6 @@ local({
     library(tidyr)
   })
 
-  PROJ   <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2"
-  PB_DIR <- file.path(PROJ, "CB_pseudobulk")
   OUTDIR <- file.path(PB_DIR, "overlapstackedbarchart_allpatient")
 
   timepoints <- c("2h","4h","24h","72h","144h")
@@ -632,8 +631,6 @@ local({
   })
 
   # ------------------------------------------------------------------ paths ----
-  PROJ   <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2"
-  PB_DIR <- file.path(PROJ, "CB_pseudobulk")
   FIGDIR <- file.path(PB_DIR, "volcanoplot_deseq2_malignantpseudobulk")
   dir.create(FIGDIR, recursive = TRUE, showWarnings = FALSE)
 
@@ -812,8 +809,6 @@ local({
   # ==============================================================================
   # PATHS / PARAMS
   # ==============================================================================
-  PROJ   <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2"
-  PB_DIR <- file.path(PROJ, "CB_pseudobulk")
   FIGDIR <- file.path(PB_DIR, "DESEQ2_heatmap")
   dir.create(FIGDIR, recursive=TRUE, showWarnings=FALSE)
 
@@ -1077,14 +1072,14 @@ local({
   # Output: Fig4F_as_published.pdf / .png / _values.csv / _legend.txt
   # ==============================================================================
 
-  .libPaths("/mnt/data/zz/R4.5_packages")
+  local({ lp <- Sys.getenv("CTCL_LIBPATH"); if (nzchar(lp) && dir.exists(lp)) .libPaths(lp) })
   suppressMessages({
     library(ggplot2)
     library(dplyr)
     library(ggnewscale)
   })
 
-  HERE <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk/ADT_analysis"
+  HERE <- file.path(PB_DIR, "ADT_analysis")
 
   FONT    <- "Arial"
   MARKERS <- c("CD71", "CD69", "CD25")       # the three in the published panel

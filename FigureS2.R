@@ -12,6 +12,7 @@ SCRIPT_DIR <- local({
   a <- grep("^--file=", commandArgs(FALSE), value = TRUE)
   if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else getwd()
 })
+source(file.path(SCRIPT_DIR, "config.R"))
 
 
 # ----------------------------------------------------------------------------
@@ -33,14 +34,14 @@ local({
   # ../DESEQ2_heatmap/DESEQ2heatmap4patient.R for Figure 4E, saturating at |NES| 3.
   # ==============================================================================
 
-  .libPaths("/mnt/data/zz/R4.5_packages")
+  local({ lp <- Sys.getenv("CTCL_LIBPATH"); if (nzchar(lp) && dir.exists(lp)) .libPaths(lp) })
   suppressMessages({
     library(ggplot2)
     library(dplyr)
     library(scales)
   })
 
-  DIR  <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk/pathway_analysis_hallmark"
+  DIR  <- file.path(PB_DIR, "pathway_analysis_hallmark")
   FONT <- "Arial"
   TP   <- c("2h", "4h", "24h", "72h", "144h")
   CMP  <- c(Direct_vs_PBS      = "Direct vs PBS",

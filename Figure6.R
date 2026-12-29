@@ -12,6 +12,7 @@ SCRIPT_DIR <- local({
   a <- grep("^--file=", commandArgs(FALSE), value = TRUE)
   if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else getwd()
 })
+source(file.path(SCRIPT_DIR, "config.R"))
 source(file.path(SCRIPT_DIR, "figure_style.R"))
 
 
@@ -54,7 +55,7 @@ local({
   # copy that sits alongside it.
 
   # where the computed CSVs and panels are written
-  OUTDIR <- Sys.getenv("FIG6_OUTDIR", unset = getwd())
+  OUTDIR <- Sys.getenv("FIG6_OUTDIR", unset = OUT_DIR)
 
   patients   <- c("ZZ_P15", "ZZ_P37", "ZZ_P21", "ZZ_P39")
   direct_sag <- c(ZZ_P15 = "SEA", ZZ_P37 = "SEA", ZZ_P21 = "TSST-1", ZZ_P39 = "TSST-1")
@@ -86,7 +87,7 @@ local({
   rows <- list()
   for (pat in patients) {
     cat(" ", pat, "\n")
-    base <- file.path("/mnt/data/zz/data/multisce", pat)
+    base <- file.path(DATA_DIR, pat)
     sce  <- readRDS(file.path(base, "sce", "CB_ADT.rds"))
     colData(sce) <- readRDS(file.path(base, "coldata.rds"))
 
@@ -257,9 +258,9 @@ local({
   # copy that sits alongside it.
 
   # where the computed CSVs and panels are written
-  OUTDIR <- Sys.getenv("FIG6_OUTDIR", unset = getwd())
+  OUTDIR <- Sys.getenv("FIG6_OUTDIR", unset = OUT_DIR)
 
-  BASE    <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk"
+  BASE    <- PB_DIR
   DET_RDS <- file.path(BASE, "perpatient_decrate", "allgenes_detrate_perpatient.rds")
   OUT_DIR <- OUTDIR
 
@@ -488,7 +489,7 @@ local({
 
   # Reads Fig6A_surface_immunomod.csv and Fig6B_gene_bars.csv, written by
   # fig6A_surface_immunomod_compute.R and fig6B_gene_bars_compute.R.
-  HERE <- Sys.getenv("FIG6_OUTDIR", unset = getwd())
+  HERE <- Sys.getenv("FIG6_OUTDIR", unset = OUT_DIR)
   FONT <- "Arial"
 
   # ---- colours -----------------------------------------------------------------
@@ -781,7 +782,7 @@ local({
   }
 
   # ---- paths ----------------------------------------------------------------
-  BASE    <- "/mnt/data/zz/projects/20260423pseudobulk_MHCTfig3_v2/CB_pseudobulk"
+  BASE    <- PB_DIR
   OUT_DIR <- file.path(BASE, "cytokine_scan", "heatmap_cutoff")
   dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 

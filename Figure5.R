@@ -12,6 +12,7 @@ SCRIPT_DIR <- local({
   a <- grep("^--file=", commandArgs(FALSE), value = TRUE)
   if (length(a)) dirname(normalizePath(sub("^--file=", "", a[1]))) else getwd()
 })
+source(file.path(SCRIPT_DIR, "config.R"))
 
 
 # ----------------------------------------------------------------------------
@@ -22,9 +23,9 @@ local({
   if(!requireNamespace("ggrastr",quietly=TRUE)) install.packages("ggrastr")
   library(ggrastr)
 
-  base <- "/mnt/data/zz/multisce"
+  base <- DATA_DIR
   patients <- c("ZZ_P21","ZZ_P39","ZZ_P15","ZZ_P37")
-  outdir <- "/mnt/data/zz/projects/umap_subclone"; dir.create(outdir, showWarnings=FALSE)
+  outdir <- file.path(OUT_DIR, "umap_subclone"); dir.create(outdir, showWarnings=FALSE)
 
   warm <- c("Malignant.A"="#D7263D","Malignant.B"="#F46036","Malignant.C"="#E86A92",
             "Malignant.D"="#A31621","Malignant.E"="#7A1F2B","Malignant"="#D7263D")
@@ -88,9 +89,9 @@ local({
   if(!requireNamespace("ggrastr",quietly=TRUE)) install.packages("ggrastr")
   library(ggrastr)
 
-  base <- "/mnt/data/zz/multisce"
+  base <- DATA_DIR
   patients <- c("ZZ_P21","ZZ_P39","ZZ_P15","ZZ_P37")
-  outdir <- "/mnt/data/zz/projects/numbat_bulk_plots"; dir.create(outdir, showWarnings=FALSE)
+  outdir <- file.path(OUT_DIR, "numbat_bulk_plots"); dir.create(outdir, showWarnings=FALSE)
 
   for(p in patients){
     f <- file.path(base,p,"metadata/numbat_bulk.tsv.gz")
@@ -120,7 +121,7 @@ local({
 local({
   suppressMessages({library(SingleCellExperiment);library(SummarizedExperiment)
     library(data.table);library(ggplot2)})
-  base<-"/mnt/data/zz/multisce"; outdir<-"/mnt/data/zz/projects/subclone_DE_SEA"
+  base<-DATA_DIR; outdir<-file.path(OUT_DIR, "subclone_DE_SEA")
   subs<-c(A="Malignant.A",B="Malignant.B",C="Malignant.C")
 
   tabs<-lapply(names(subs),function(k){
